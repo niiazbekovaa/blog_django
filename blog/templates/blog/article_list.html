@@ -1,0 +1,46 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Все статьи — Блог{% endblock %}
+
+{% block content %}
+    {% if categories %}
+        <div class="categories">
+            <a href="{% url 'article_list' %}" class="{% if not current_category %}active{% endif %}">Все</a>
+            {% for category in categories %}
+                <a href="?category={{ category.slug }}" class="{% if current_category == category.slug %}active{% endif %}">{{ category.name }}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if articles %}
+        {% for article in articles %}
+            <article class="article-card">
+                {% if article.image %}
+                    <a href="{% url 'article_detail' article.slug %}">
+                        <img class="thumb" src="{{ article.image.url }}" alt="{{ article.title }}">
+                    </a>
+                {% endif %}
+                <div class="article-meta">
+                    {% if article.category %}<span class="category-tag">{{ article.category.name }}</span>{% endif %}
+                    {{ article.published_date|date:"d.m.Y H:i" }} · {{ article.author.username }} · ♥ {{ article.total_likes }}
+                </div>
+                <h2><a href="{% url 'article_detail' article.slug %}">{{ article.title }}</a></h2>
+                <p class="article-excerpt">{{ article.content|truncatewords:35 }}</p>
+            </article>
+        {% endfor %}
+
+        {% if is_paginated %}
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if current_category %}&category={{ current_category }}{% endif %}">← Назад</a>
+                {% endif %}
+                <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if current_category %}&category={{ current_category }}{% endif %}">Вперёд →</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">Пока нет опубликованных статей.</div>
+    {% endif %}
+{% endblock %}

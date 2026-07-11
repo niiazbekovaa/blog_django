@@ -1,0 +1,13 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Удаление статьи — Блог{% endblock %}
+
+{% block content %}
+    <h1>Удалить статью?</h1>
+    <p>Вы уверены, что хотите удалить статью «{{ object.title }}»? Это действие нельзя отменить.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, удалить</button>
+        <a href="{% url 'article_detail' object.slug %}" style="margin-left:12px;">Отмена</a>
+    </form>
+{% endblock %}

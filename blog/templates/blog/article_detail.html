@@ -1,0 +1,58 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ article.title }} — Блог{% endblock %}
+
+{% block content %}
+    <article class="article-detail">
+        {% if article.image %}
+            <img class="full" src="{{ article.image.url }}" alt="{{ article.title }}">
+        {% endif %}
+        <div class="article-meta">
+            {% if article.category %}<span class="category-tag">{{ article.category.name }}</span>{% endif %}
+            {{ article.published_date|date:"d.m.Y H:i" }} · Автор: {{ article.author.username }}
+        </div>
+        <h1>{{ article.title }}</h1>
+        <div class="content">{{ article.content }}</div>
+
+        <div class="article-actions">
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'toggle_like' article.slug %}">
+                    {% csrf_token %}
+                    <button type="submit" class="like-btn {% if user_has_liked %}liked{% endif %}">
+                        ♥ {{ article.total_likes }}
+                    </button>
+                </form>
+            {% else %}
+                <span class="like-btn">♥ {{ article.total_likes }}</span>
+            {% endif %}
+
+            {% if user == article.author %}
+                <a href="{% url 'article_update' article.slug %}">Редактировать</a>
+                <a href="{% url 'article_delete' article.slug %}" style="color:#b3423a;">Удалить</a>
+            {% endif %}
+        </div>
+
+        <section class="comments-section">
+            <h3>Комментарии ({{ article.comments.count }})</h3>
+
+            {% for comment in article.comments.all %}
+                <div class="comment">
+                    <div class="comment-meta">{{ comment.author.username }} · {{ comment.created_at|date:"d.m.Y H:i" }}</div>
+                    <div>{{ comment.text|linebreaksbr }}</div>
+                </div>
+            {% empty %}
+                <p style="color:#6b7280;">Комментариев пока нет. Будьте первым!</p>
+            {% endfor %}
+
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'add_comment' article.slug %}" class="styled-form" style="margin-top:20px;">
+                    {% csrf_token %}
+                    {{ comment_form.text }}
+                    <button type="submit" class="btn" style="margin-top:10px;">Отправить комментарий</button>
+                </form>
+            {% else %}
+                <p style="margin-top:16px;"><a href="{% url 'login' %}">Войдите</a>, чтобы оставить комментарий.</p>
+            {% endif %}
+        </section>
+    </article>
+{% endblock %}

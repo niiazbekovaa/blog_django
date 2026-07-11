@@ -1,0 +1,20 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{% if object %}Редактирование статьи{% else %}Новая статья{% endif %} — Блог{% endblock %}
+
+{% block content %}
+    <h1>{% if object %}Редактирование статьи{% else %}Новая статья{% endif %}</h1>
+    <form method="post" enctype="multipart/form-data" class="styled-form">
+        {% csrf_token %}
+        {% for field in form %}
+            <p>
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small style="color:#6b7280;">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<small style="color:#b3423a; display:block;">{{ error }}</small>{% endfor %}
+            </p>
+        {% endfor %}
+        <button type="submit" class="btn">{% if object %}Сохранить{% else %}Опубликовать{% endif %}</button>
+        <a href="{% if object %}{% url 'article_detail' object.slug %}{% else %}{% url 'article_list' %}{% endif %}" style="margin-left:12px;">Отмена</a>
+    </form>
+{% endblock %}

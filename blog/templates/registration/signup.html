@@ -1,0 +1,22 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Регистрация — Блог{% endblock %}
+
+{% block content %}
+    <h1>Регистрация</h1>
+    <form method="post" class="styled-form">
+        {% csrf_token %}
+        {% for field in form %}
+            <p>
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small style="color:#6b7280;">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<small style="color:#b3423a; display:block;">{{ error }}</small>{% endfor %}
+            </p>
+        {% endfor %}
+        <button type="submit" class="btn">Зарегистрироваться</button>
+    </form>
+    <p style="margin-top:16px; font-family:-apple-system, sans-serif; font-size:0.9rem;">
+        Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>
+    </p>
+{% endblock %}
